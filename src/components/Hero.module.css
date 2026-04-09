@@ -1,0 +1,59 @@
+.hero {
+  height: 100vh;
+  background: linear-gradient(135deg, var(--bg) 0%, #1a1008 50%, var(--bg) 100%);
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; position: relative; overflow: hidden;
+}
+[data-theme="light"] .hero {
+  background: linear-gradient(135deg, #f5f0e8 0%, #e8d5a0 50%, #f5f0e8 100%);
+}
+.hero::before {
+  content: ''; position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+}
+
+.content { position: relative; z-index: 1; }
+
+.subtitle {
+  font-size: 0.75rem; letter-spacing: 0.6em;
+  color: var(--gold); text-transform: uppercase; margin-bottom: 1.5rem;
+}
+
+.content h1 {
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 400; letter-spacing: 0.1em;
+  line-height: 1.1; margin-bottom: 1.5rem;
+}
+.content h1 span { color: var(--gold); }
+
+.desc {
+  font-size: 1rem; color: var(--muted); letter-spacing: 0.1em;
+  margin-bottom: 3rem; max-width: 400px; margin-left: auto; margin-right: auto;
+}
+
+.divider {
+  display: flex; align-items: center; gap: 1rem;
+  justify-content: center; margin: 1rem 0 3rem;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; max-width: 120px;
+  height: 1px; background: var(--gold); opacity: 0.4;
+}
+.divider span { color: var(--gold); font-size: 1.2rem; }
+
+.scrollIndicator {
+  position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  color: var(--muted); font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+}
+.scrollLine {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 0.3; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.2); }
+}

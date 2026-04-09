@@ -1,0 +1,42 @@
+.wrap { background: var(--bg2); padding: 6rem 0; }
+.inner { max-width: 1200px; margin: 0 auto; padding: 0 4rem; }
+
+.tabs {
+  display: flex; justify-content: center;
+  margin: 3rem 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.tab {
+  padding: 0.8rem 2rem; cursor: pointer; background: none; border: none;
+  font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted); transition: all 0.3s;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  font-family: inherit; white-space: nowrap;
+}
+.tab:hover, .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  padding: 1.8rem; transition: border-color 0.3s;
+}
+.card:hover { border-color: rgba(201,168,76,0.4); }
+
+.cardHeader {
+  display: flex; justify-content: space-between;
+  align-items: flex-start; margin-bottom: 0.7rem;
+}
+.cardHeader h4 { font-size: 1.1rem; font-weight: 400; letter-spacing: 0.05em; }
+.price { color: var(--gold); font-size: 1rem; white-space: nowrap; }
+.card p { color: var(--muted); font-size: 0.85rem; line-height: 1.7; }
+
+@media (max-width: 768px) {
+  .inner { padding: 0 1.5rem; }
+}
