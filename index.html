@@ -1,46 +1,64 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-theme="dark" data-lang="zh">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Black Pearl Bar</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
+    /* ── THEME VARIABLES ── */
     :root {
       --gold: #c9a84c;
-      --dark: #0d0d0d;
-      --darker: #080808;
+      --gold-hover: #e6c46a;
+    }
+    [data-theme="dark"] {
+      --bg: #0d0d0d;
+      --bg2: #080808;
+      --bg-card: rgba(255,255,255,0.03);
+      --border: rgba(255,255,255,0.07);
       --text: #e8e0d0;
       --muted: #888;
+      --nav-bg: rgba(0,0,0,0.97);
+    }
+    [data-theme="light"] {
+      --bg: #f5f0e8;
+      --bg2: #ece7dc;
+      --bg-card: rgba(0,0,0,0.03);
+      --border: rgba(0,0,0,0.1);
+      --text: #1a1208;
+      --muted: #666;
+      --nav-bg: rgba(245,240,232,0.97);
     }
 
     body {
       font-family: 'Georgia', serif;
-      background: var(--dark);
+      background: var(--bg);
       color: var(--text);
       overflow-x: hidden;
+      transition: background 0.4s, color 0.4s;
     }
 
-    /* NAV */
+    /* ── NAV ── */
     nav {
       position: fixed;
       top: 0;
       width: 100%;
-      z-index: 100;
+      z-index: 200;
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 1.2rem 4rem;
       background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
+      transition: background 0.3s;
     }
+    [data-theme="light"] nav {
+      background: linear-gradient(to bottom, rgba(245,240,232,0.95), transparent);
+    }
+    nav.scrolled { background: var(--nav-bg) !important; }
 
     .logo {
-      font-size: 1.6rem;
+      font-size: 1.5rem;
       letter-spacing: 0.3em;
       color: var(--gold);
       text-transform: uppercase;
@@ -50,8 +68,8 @@
       display: flex;
       gap: 2.5rem;
       list-style: none;
+      align-items: center;
     }
-
     .nav-links a {
       color: var(--text);
       text-decoration: none;
@@ -60,15 +78,131 @@
       text-transform: uppercase;
       transition: color 0.3s;
     }
+    .nav-links a:hover { color: var(--gold); }
 
-    .nav-links a:hover {
-      color: var(--gold);
+    /* NAV controls */
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
     }
 
-    /* HERO */
+    .toggle-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.85rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+      border-radius: 2px;
+      font-family: inherit;
+    }
+    .toggle-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .toggle-btn.active-toggle {
+      background: var(--gold);
+      color: #0d0d0d;
+      border-color: var(--gold);
+    }
+
+    /* Theme switch pill */
+    .theme-switch {
+      position: relative;
+      width: 52px;
+      height: 26px;
+      cursor: pointer;
+    }
+    .theme-switch input { display: none; }
+    .theme-track {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      transition: background 0.3s;
+    }
+    .theme-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--gold);
+      transition: transform 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+    [data-theme="light"] .theme-thumb { transform: translateX(26px); }
+    [data-theme="light"] .theme-track { background: rgba(0,0,0,0.08); }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--text);
+      transition: all 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg);
+      z-index: 150;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .mobile-menu.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .mobile-menu a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 2rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .mobile-menu a:hover { color: var(--gold); }
+    .mobile-menu-controls {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    /* ── HERO ── */
     .hero {
       height: 100vh;
-      background: linear-gradient(135deg, #0d0d0d 0%, #1a1008 50%, #0d0d0d 100%);
+      background: linear-gradient(135deg, var(--bg) 0%, #1a1008 50%, var(--bg) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -76,22 +210,19 @@
       position: relative;
       overflow: hidden;
     }
-
+    [data-theme="light"] .hero {
+      background: linear-gradient(135deg, #f5f0e8 0%, #e8d5a0 50%, #f5f0e8 100%);
+    }
     .hero::before {
       content: '';
       position: absolute;
       width: 600px;
       height: 600px;
-      background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
     }
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
-    }
+    .hero-content { position: relative; z-index: 1; }
 
     .hero-subtitle {
       font-size: 0.75rem;
@@ -100,7 +231,6 @@
       text-transform: uppercase;
       margin-bottom: 1.5rem;
     }
-
     .hero h1 {
       font-size: clamp(3rem, 8vw, 7rem);
       font-weight: 400;
@@ -108,11 +238,7 @@
       line-height: 1.1;
       margin-bottom: 1.5rem;
     }
-
-    .hero h1 span {
-      color: var(--gold);
-    }
-
+    .hero h1 span { color: var(--gold); }
     .hero p {
       font-size: 1rem;
       color: var(--muted);
@@ -134,13 +260,8 @@
       text-transform: uppercase;
       transition: all 0.3s;
     }
+    .btn:hover { background: var(--gold); color: var(--bg); }
 
-    .btn:hover {
-      background: var(--gold);
-      color: var(--dark);
-    }
-
-    /* DIVIDER */
     .divider {
       display: flex;
       align-items: center;
@@ -148,399 +269,211 @@
       justify-content: center;
       margin: 1rem 0 3rem;
     }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; max-width: 120px;
+      height: 1px; background: var(--gold); opacity: 0.4;
+    }
+    .divider-icon { color: var(--gold); font-size: 1.2rem; }
 
-    .divider::before,
-    .divider::after {
-      content: '';
-      flex: 1;
-      max-width: 120px;
-      height: 1px;
-      background: var(--gold);
-      opacity: 0.4;
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column;
+      align-items: center; gap: 0.5rem;
+      color: var(--muted);
+      font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
     }
 
-    .divider-icon {
-      color: var(--gold);
-      font-size: 1.2rem;
-    }
-
-    /* SECTIONS */
+    /* ── SECTIONS ── */
     section {
       padding: 6rem 4rem;
       max-width: 1200px;
       margin: 0 auto;
     }
-
     .section-label {
-      font-size: 0.7rem;
-      letter-spacing: 0.5em;
-      color: var(--gold);
-      text-transform: uppercase;
-      display: block;
-      margin-bottom: 1rem;
-      text-align: center;
+      font-size: 0.7rem; letter-spacing: 0.5em;
+      color: var(--gold); text-transform: uppercase;
+      display: block; margin-bottom: 1rem; text-align: center;
     }
-
     h2 {
-      font-size: 2.5rem;
-      font-weight: 400;
-      text-align: center;
-      margin-bottom: 0.5rem;
-      letter-spacing: 0.05em;
+      font-size: 2.5rem; font-weight: 400;
+      text-align: center; margin-bottom: 0.5rem; letter-spacing: 0.05em;
     }
 
-    /* ABOUT */
+    /* ── ABOUT ── */
     .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5rem;
-      align-items: center;
-      margin-top: 4rem;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center; margin-top: 4rem;
     }
-
-    .about-visual {
-      position: relative;
-    }
-
+    .about-visual { position: relative; }
     .about-box {
       background: linear-gradient(135deg, #1a1008, #0f0a03);
       border: 1px solid rgba(201,168,76,0.2);
       aspect-ratio: 4/5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       font-size: 6rem;
     }
-
+    [data-theme="light"] .about-box {
+      background: linear-gradient(135deg, #e8d5a0, #d4b870);
+    }
     .about-accent {
-      position: absolute;
-      bottom: -20px;
-      right: -20px;
-      width: 60%;
-      height: 60%;
-      border: 1px solid rgba(201,168,76,0.15);
-      z-index: -1;
+      position: absolute; bottom: -20px; right: -20px;
+      width: 60%; height: 60%;
+      border: 1px solid rgba(201,168,76,0.15); z-index: -1;
     }
+    .about-text h3 { font-size: 1.8rem; font-weight: 400; margin-bottom: 1.5rem; line-height: 1.4; }
+    .about-text p { color: var(--muted); line-height: 1.9; margin-bottom: 1.5rem; font-size: 0.95rem; }
+    .stat-row { display: flex; gap: 3rem; margin-top: 2.5rem; }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2.5rem; color: var(--gold); display: block; }
+    .stat-label { font-size: 0.7rem; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
 
-    .about-text h3 {
-      font-size: 1.8rem;
-      font-weight: 400;
-      margin-bottom: 1.5rem;
-      line-height: 1.4;
-    }
-
-    .about-text p {
-      color: var(--muted);
-      line-height: 1.9;
-      margin-bottom: 1.5rem;
-      font-size: 0.95rem;
-    }
-
-    .stat-row {
-      display: flex;
-      gap: 3rem;
-      margin-top: 2.5rem;
-    }
-
-    .stat {
-      text-align: center;
-    }
-
-    .stat-num {
-      font-size: 2.5rem;
-      color: var(--gold);
-      display: block;
-    }
-
-    .stat-label {
-      font-size: 0.7rem;
-      letter-spacing: 0.2em;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    /* MENU */
-    .menu-section {
-      background: var(--darker);
-      padding: 6rem 0;
-    }
-
-    .menu-section > .inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 4rem;
-    }
+    /* ── MENU ── */
+    .menu-section { background: var(--bg2); padding: 6rem 0; }
+    .menu-section > .inner { max-width: 1200px; margin: 0 auto; padding: 0 4rem; }
 
     .menu-tabs {
-      display: flex;
-      justify-content: center;
-      gap: 0;
+      display: flex; justify-content: center; gap: 0;
       margin: 3rem 0;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
+      border-bottom: 1px solid var(--border);
     }
-
     .tab {
-      padding: 0.8rem 2rem;
-      cursor: pointer;
-      font-size: 0.8rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--muted);
-      transition: all 0.3s;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -1px;
+      padding: 0.8rem 2rem; cursor: pointer;
+      font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); transition: all 0.3s;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
     }
+    .tab.active, .tab:hover { color: var(--gold); border-bottom-color: var(--gold); }
 
-    .tab.active,
-    .tab:hover {
-      color: var(--gold);
-      border-bottom-color: var(--gold);
-    }
-
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 2rem;
-    }
+    .menu-panel { display: none; }
+    .menu-panel.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; }
 
     .menu-card {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.07);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
       padding: 1.8rem;
       transition: border-color 0.3s;
     }
-
-    .menu-card:hover {
-      border-color: rgba(201,168,76,0.3);
-    }
-
+    .menu-card:hover { border-color: rgba(201,168,76,0.4); }
     .menu-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 0.7rem;
+      display: flex; justify-content: space-between;
+      align-items: flex-start; margin-bottom: 0.7rem;
     }
-
-    .menu-card h4 {
-      font-size: 1.1rem;
-      font-weight: 400;
-      letter-spacing: 0.05em;
-    }
-
-    .price {
-      color: var(--gold);
-      font-size: 1rem;
-      white-space: nowrap;
-    }
-
-    .menu-card p {
-      color: var(--muted);
-      font-size: 0.85rem;
-      line-height: 1.7;
-    }
-
+    .menu-card h4 { font-size: 1.1rem; font-weight: 400; letter-spacing: 0.05em; }
+    .price { color: var(--gold); font-size: 1rem; white-space: nowrap; }
+    .menu-card p { color: var(--muted); font-size: 0.85rem; line-height: 1.7; }
     .badge {
-      display: inline-block;
-      font-size: 0.6rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      padding: 0.2rem 0.6rem;
-      border: 1px solid rgba(201,168,76,0.4);
-      color: var(--gold);
-      margin-top: 0.8rem;
+      display: inline-block; font-size: 0.6rem; letter-spacing: 0.2em;
+      text-transform: uppercase; padding: 0.2rem 0.6rem;
+      border: 1px solid rgba(201,168,76,0.4); color: var(--gold); margin-top: 0.8rem;
     }
 
-    /* EVENTS */
-    .events-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.5rem;
-      margin-top: 4rem;
-    }
-
-    .event-card {
-      border: 1px solid rgba(255,255,255,0.08);
-      overflow: hidden;
-      transition: transform 0.3s;
-    }
-
-    .event-card:hover {
-      transform: translateY(-4px);
-    }
-
+    /* ── EVENTS ── */
+    .events-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 4rem; }
+    .event-card { border: 1px solid var(--border); overflow: hidden; transition: transform 0.3s; }
+    .event-card:hover { transform: translateY(-4px); }
     .event-img {
       background: linear-gradient(135deg, #1a1008, #0a0a1a);
-      height: 180px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 3rem;
+      height: 180px; display: flex; align-items: center; justify-content: center; font-size: 3rem;
     }
+    [data-theme="light"] .event-img { background: linear-gradient(135deg, #e8d5a0, #c8b4e0); }
+    .event-body { padding: 1.5rem; }
+    .event-date { font-size: 0.7rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 0.5rem; }
+    .event-body h4 { font-size: 1.1rem; font-weight: 400; margin-bottom: 0.5rem; }
+    .event-body p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
 
-    .event-body {
-      padding: 1.5rem;
-    }
-
-    .event-date {
-      font-size: 0.7rem;
-      letter-spacing: 0.3em;
-      color: var(--gold);
-      text-transform: uppercase;
-      margin-bottom: 0.5rem;
-    }
-
-    .event-body h4 {
-      font-size: 1.1rem;
-      font-weight: 400;
-      margin-bottom: 0.5rem;
-    }
-
-    .event-body p {
-      color: var(--muted);
-      font-size: 0.85rem;
-      line-height: 1.6;
-    }
-
-    /* CONTACT */
-    .contact-section {
-      background: var(--darker);
-      padding: 6rem 0;
-    }
-
-    .contact-section > .inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 4rem;
-    }
-
-    .contact-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5rem;
-      margin-top: 4rem;
-    }
-
-    .info-block {
-      margin-bottom: 2.5rem;
-    }
-
-    .info-block h4 {
-      font-size: 0.7rem;
-      letter-spacing: 0.4em;
-      color: var(--gold);
-      text-transform: uppercase;
-      margin-bottom: 0.8rem;
-    }
-
-    .info-block p {
-      color: var(--muted);
-      line-height: 1.8;
-      font-size: 0.95rem;
-    }
-
+    /* ── CONTACT ── */
+    .contact-section { background: var(--bg2); padding: 6rem 0; }
+    .contact-section > .inner { max-width: 1200px; margin: 0 auto; padding: 0 4rem; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; margin-top: 4rem; }
+    .info-block { margin-bottom: 2.5rem; }
+    .info-block h4 { font-size: 0.7rem; letter-spacing: 0.4em; color: var(--gold); text-transform: uppercase; margin-bottom: 0.8rem; }
+    .info-block p { color: var(--muted); line-height: 1.8; font-size: 0.95rem; }
     .map-placeholder {
-      background: linear-gradient(135deg, #111, #0f0a03);
-      border: 1px solid rgba(201,168,76,0.15);
-      height: 100%;
-      min-height: 350px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-      color: var(--muted);
-      font-size: 0.9rem;
-      letter-spacing: 0.1em;
+      background: var(--bg-card); border: 1px solid rgba(201,168,76,0.15);
+      height: 100%; min-height: 350px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1rem; color: var(--muted); font-size: 0.9rem; letter-spacing: 0.1em;
     }
+    .map-placeholder span { font-size: 3rem; }
 
-    .map-placeholder span {
-      font-size: 3rem;
-    }
-
-    /* FOOTER */
+    /* ── FOOTER ── */
     footer {
       padding: 3rem 4rem;
-      border-top: 1px solid rgba(255,255,255,0.07);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
     }
+    footer p { color: var(--muted); font-size: 0.8rem; letter-spacing: 0.1em; }
+    .social-links { display: flex; gap: 1.5rem; }
+    .social-links a { color: var(--muted); text-decoration: none; font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; transition: color 0.3s; }
+    .social-links a:hover { color: var(--gold); }
 
-    footer p {
-      color: var(--muted);
-      font-size: 0.8rem;
-      letter-spacing: 0.1em;
-    }
+    /* ── LANG hide/show ── */
+    [data-lang="zh"] .en { display: none; }
+    [data-lang="en"] .zh { display: none; }
 
-    .social-links {
-      display: flex;
-      gap: 1.5rem;
-    }
-
-    .social-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.8rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      transition: color 0.3s;
-    }
-
-    .social-links a:hover {
-      color: var(--gold);
-    }
-
-    /* SCROLL LINE */
-    .scroll-indicator {
-      position: absolute;
-      bottom: 2rem;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.5rem;
-      color: var(--muted);
-      font-size: 0.65rem;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-    }
-
-    .scroll-line {
-      width: 1px;
-      height: 40px;
-      background: linear-gradient(to bottom, var(--gold), transparent);
-      animation: scrollPulse 2s ease-in-out infinite;
-    }
-
-    @keyframes scrollPulse {
-      0%, 100% { opacity: 0.3; transform: scaleY(1); }
-      50% { opacity: 1; transform: scaleY(1.2); }
-    }
-
+    /* ── RESPONSIVE ── */
     @media (max-width: 768px) {
       nav { padding: 1rem 1.5rem; }
       .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .mobile-menu { display: flex; }
       section { padding: 4rem 1.5rem; }
       .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
       .events-grid { grid-template-columns: 1fr; }
       .stat-row { gap: 1.5rem; }
       footer { flex-direction: column; gap: 1.5rem; text-align: center; }
       .menu-section > .inner, .contact-section > .inner { padding: 0 1.5rem; }
+      .menu-tabs { overflow-x: auto; justify-content: flex-start; }
     }
   </style>
 </head>
 <body>
 
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#about" class="mobile-nav-link"><span class="zh">關於我們</span><span class="en">About</span></a>
+    <a href="#menu" class="mobile-nav-link"><span class="zh">酒單</span><span class="en">Menu</span></a>
+    <a href="#events" class="mobile-nav-link"><span class="zh">活動</span><span class="en">Events</span></a>
+    <a href="#contact" class="mobile-nav-link"><span class="zh">聯絡</span><span class="en">Contact</span></a>
+    <div class="mobile-menu-controls">
+      <button class="toggle-btn" id="mobileLangBtn">EN / 中</button>
+    </div>
+  </div>
+
   <!-- NAV -->
-  <nav>
+  <nav id="mainNav">
     <div class="logo">The Black Pearl</div>
     <ul class="nav-links">
-      <li><a href="#about">關於我們</a></li>
-      <li><a href="#menu">酒單</a></li>
-      <li><a href="#events">活動</a></li>
-      <li><a href="#contact">聯絡</a></li>
+      <li><a href="#about"><span class="zh">關於我們</span><span class="en">About</span></a></li>
+      <li><a href="#menu"><span class="zh">酒單</span><span class="en">Menu</span></a></li>
+      <li><a href="#events"><span class="zh">活動</span><span class="en">Events</span></a></li>
+      <li><a href="#contact"><span class="zh">聯絡</span><span class="en">Contact</span></a></li>
     </ul>
+    <div class="nav-controls">
+      <!-- Language toggle -->
+      <button class="toggle-btn" id="langBtn">EN / 中</button>
+      <!-- Theme switch -->
+      <label class="theme-switch" title="切換明暗模式">
+        <input type="checkbox" id="themeToggle">
+        <div class="theme-track"></div>
+        <div class="theme-thumb" id="themeThumb">🌙</div>
+      </label>
+      <!-- Hamburger -->
+      <div class="hamburger" id="hamburger">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
   </nav>
 
   <!-- HERO -->
@@ -548,11 +481,12 @@
     <div class="hero-content">
       <p class="hero-subtitle">Since 2018 · Taipei</p>
       <h1>The <span>Black</span><br>Pearl Bar</h1>
-      <p>在喧囂城市中，為您保留一席寧靜的黑暗角落</p>
-      <div class="divider">
-        <span class="divider-icon">◆</span>
-      </div>
-      <a href="#menu" class="btn">探索酒單</a>
+      <p>
+        <span class="zh">在喧囂城市中，為您保留一席寧靜的黑暗角落</span>
+        <span class="en">A quiet corner of darkness reserved for you in the bustling city</span>
+      </p>
+      <div class="divider"><span class="divider-icon">◆</span></div>
+      <a href="#menu" class="btn"><span class="zh">探索酒單</span><span class="en">Explore Menu</span></a>
     </div>
     <div class="scroll-indicator">
       <div class="scroll-line"></div>
@@ -563,29 +497,37 @@
   <!-- ABOUT -->
   <section id="about">
     <span class="section-label">Our Story</span>
-    <h2>不只是一杯酒</h2>
+    <h2><span class="zh">不只是一杯酒</span><span class="en">More Than a Drink</span></h2>
     <div class="about-grid">
       <div class="about-visual">
         <div class="about-box">🥃</div>
         <div class="about-accent"></div>
       </div>
       <div class="about-text">
-        <h3>每一杯，都是<br>一段故事的起點</h3>
-        <p>Black Pearl Bar 坐落於台北東區巷弄之中，是一間以精緻威士忌與創意調酒為核心的私密酒吧。</p>
-        <p>我們相信，好的酒不只是飲料，而是一種體驗。每一瓶酒背後都有其產地的風土、職人的工藝，以及那個年份的記憶。</p>
-        <p>Bar Team 由擁有十年以上經驗的調酒師領軍，定期前往蘇格蘭、日本、美國等地尋酒，為您帶來最具代表性的靈魂飲品。</p>
+        <h3>
+          <span class="zh">每一杯，都是<br>一段故事的起點</span>
+          <span class="en">Every glass is where<br>a story begins</span>
+        </h3>
+        <p>
+          <span class="zh">Black Pearl Bar 坐落於台北東區巷弄之中，是一間以精緻威士忌與創意調酒為核心的私密酒吧。</span>
+          <span class="en">Nestled in the alleys of Taipei's East District, Black Pearl Bar is an intimate venue centered around fine whisky and creative cocktails.</span>
+        </p>
+        <p>
+          <span class="zh">我們相信，好的酒不只是飲料，而是一種體驗。每一瓶酒背後都有其產地的風土、職人的工藝，以及那個年份的記憶。</span>
+          <span class="en">We believe a great drink is more than a beverage — it's an experience shaped by terroir, craftsmanship, and the memory of a vintage year.</span>
+        </p>
         <div class="stat-row">
           <div class="stat">
             <span class="stat-num">300+</span>
-            <span class="stat-label">酒款收藏</span>
+            <span class="stat-label"><span class="zh">酒款收藏</span><span class="en">Bottles</span></span>
           </div>
           <div class="stat">
             <span class="stat-num">6</span>
-            <span class="stat-label">年資歷</span>
+            <span class="stat-label"><span class="zh">年資歷</span><span class="en">Years</span></span>
           </div>
           <div class="stat">
             <span class="stat-num">50+</span>
-            <span class="stat-label">創意調酒</span>
+            <span class="stat-label"><span class="zh">創意調酒</span><span class="en">Cocktails</span></span>
           </div>
         </div>
       </div>
@@ -595,60 +537,93 @@
   <!-- MENU -->
   <div class="menu-section" id="menu">
     <div class="inner">
-      <span class="section-label">Cocktails & Spirits</span>
-      <h2>精選酒單</h2>
+      <span class="section-label">Cocktails &amp; Spirits</span>
+      <h2><span class="zh">精選酒單</span><span class="en">Our Menu</span></h2>
       <div class="menu-tabs">
-        <div class="tab active">創意調酒</div>
-        <div class="tab">威士忌</div>
-        <div class="tab">琴酒</div>
-        <div class="tab">無酒精</div>
+        <div class="tab active" data-panel="cocktails"><span class="zh">創意調酒</span><span class="en">Cocktails</span></div>
+        <div class="tab" data-panel="whisky"><span class="zh">威士忌</span><span class="en">Whisky</span></div>
+        <div class="tab" data-panel="gin"><span class="zh">琴酒</span><span class="en">Gin</span></div>
+        <div class="tab" data-panel="mocktail"><span class="zh">無酒精</span><span class="en">Mocktail</span></div>
       </div>
-      <div class="menu-grid">
+
+      <!-- Cocktails -->
+      <div class="menu-panel active" id="panel-cocktails">
         <div class="menu-card">
-          <div class="menu-card-header">
-            <h4>Black Pearl Sour</h4>
-            <span class="price">NT$ 380</span>
-          </div>
-          <p>煙燻波本威士忌、蜂蜜、新鮮檸檬汁、蛋白，搖盪後呈現綿密泡沫，帶有焦糖與柑橘的尾韻。</p>
-          <span class="badge">招牌</span>
+          <div class="menu-card-header"><h4>Black Pearl Sour</h4><span class="price">NT$ 380</span></div>
+          <p><span class="zh">煙燻波本威士忌、蜂蜜、新鮮檸檬汁、蛋白，搖盪後呈現綿密泡沫，帶有焦糖與柑橘尾韻。</span><span class="en">Smoked bourbon, honey, fresh lemon, egg white — shaken to a velvet foam with caramel and citrus finish.</span></p>
+          <span class="badge"><span class="zh">招牌</span><span class="en">Signature</span></span>
         </div>
         <div class="menu-card">
-          <div class="menu-card-header">
-            <h4>Midnight Garden</h4>
-            <span class="price">NT$ 360</span>
-          </div>
-          <p>紫羅蘭琴酒、接骨木花利口酒、青蘋果汁、薰衣草糖漿，呈現迷人的漸層紫色。</p>
-          <span class="badge">季節限定</span>
+          <div class="menu-card-header"><h4>Midnight Garden</h4><span class="price">NT$ 360</span></div>
+          <p><span class="zh">紫羅蘭琴酒、接骨木花利口酒、青蘋果汁、薰衣草糖漿，呈現迷人的漸層紫色。</span><span class="en">Violet gin, elderflower liqueur, green apple, lavender syrup — a stunning purple gradient.</span></p>
+          <span class="badge"><span class="zh">季節限定</span><span class="en">Seasonal</span></span>
         </div>
         <div class="menu-card">
-          <div class="menu-card-header">
-            <h4>Tokyo Drift</h4>
-            <span class="price">NT$ 420</span>
-          </div>
-          <p>山崎 12 年、抹茶糖漿、柚子汁、日本清酒，東西方風味的完美融合。</p>
+          <div class="menu-card-header"><h4>Smoky Old Fashioned</h4><span class="price">NT$ 450</span></div>
+          <p><span class="zh">泥煤蘇格蘭威士忌、楓糖苦精、柳橙皮，以木片煙燻杯中，呈現戲劇性的享用儀式。</span><span class="en">Peated Scotch, maple bitters, orange peel — served under a dramatic wood-chip smoke cloche.</span></p>
+          <span class="badge"><span class="zh">人氣</span><span class="en">Popular</span></span>
         </div>
         <div class="menu-card">
-          <div class="menu-card-header">
-            <h4>Smoky Old Fashioned</h4>
-            <span class="price">NT$ 450</span>
-          </div>
-          <p>泥煤蘇格蘭威士忌、楓糖苦精、柳橙皮，以木片煙燻杯中，呈現戲劇性的享用儀式。</p>
-          <span class="badge">人氣</span>
+          <div class="menu-card-header"><h4>Velvet Underground</h4><span class="price">NT$ 390</span></div>
+          <p><span class="zh">黑醋栗伏特加、荔枝利口酒、玫瑰糖漿、覆盆子汁，如天鵝絨般柔滑順口。</span><span class="en">Blackcurrant vodka, lychee liqueur, rose syrup, raspberry — silky smooth to the last sip.</span></p>
+          <span class="badge"><span class="zh">新品</span><span class="en">New</span></span>
+        </div>
+      </div>
+
+      <!-- Whisky -->
+      <div class="menu-panel" id="panel-whisky">
+        <div class="menu-card">
+          <div class="menu-card-header"><h4>Yamazaki 12</h4><span class="price">NT$ 680</span></div>
+          <p><span class="zh">山崎 12 年，帶有蜂蜜、香草與輕柔橡木香，日本威士忌的入門經典。</span><span class="en">Honey, vanilla and gentle oak — the quintessential introduction to Japanese whisky.</span></p>
+          <span class="badge"><span class="zh">推薦</span><span class="en">Recommended</span></span>
         </div>
         <div class="menu-card">
-          <div class="menu-card-header">
-            <h4>Pearl Negroni</h4>
-            <span class="price">NT$ 400</span>
-          </div>
-          <p>自製浸漬琴酒、Campari、甜苦艾酒，以珍珠大冰球緩緩稀釋，喝到最後依然完美平衡。</p>
+          <div class="menu-card-header"><h4>Lagavulin 16</h4><span class="price">NT$ 720</span></div>
+          <p><span class="zh">艾雷島泥煤代表作，深沉的煙燻、海水與乾果香氣，適合純飲細品。</span><span class="en">The definitive Islay peat — deep smoke, sea spray, and dried fruit. Best enjoyed neat.</span></p>
         </div>
         <div class="menu-card">
-          <div class="menu-card-header">
-            <h4>Velvet Underground</h4>
-            <span class="price">NT$ 390</span>
-          </div>
-          <p>黑醋栗伏特加、荔枝利口酒、玫瑰糖漿、覆盆子汁，如天鵝絨般柔滑順口。</p>
-          <span class="badge">新品</span>
+          <div class="menu-card-header"><h4>Glenfarclas 25</h4><span class="price">NT$ 980</span></div>
+          <p><span class="zh">雪莉桶熟成 25 年，豐富的黑莓、肉桂與深色巧克力，餘韻悠長。</span><span class="en">25 years in sherry casks — blackberry, cinnamon, dark chocolate with an endlessly long finish.</span></p>
+          <span class="badge"><span class="zh">珍稀</span><span class="en">Rare</span></span>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-header"><h4>Nikka From The Barrel</h4><span class="price">NT$ 580</span></div>
+          <p><span class="zh">高酒精度裝瓶，口感厚實飽滿，麥芽甜、辛香料與淡淡煙燻完美交織。</span><span class="en">Cask-strength complexity — malt sweetness, spice, and gentle smoke beautifully intertwined.</span></p>
+        </div>
+      </div>
+
+      <!-- Gin -->
+      <div class="menu-panel" id="panel-gin">
+        <div class="menu-card">
+          <div class="menu-card-header"><h4>Pearl G&T</h4><span class="price">NT$ 340</span></div>
+          <p><span class="zh">自選精釀琴酒搭配 Fever-Tree 通寧水，附新鮮香草裝飾，清新怡人。</span><span class="en">Craft gin of your choice with Fever-Tree tonic, garnished with fresh botanicals.</span></p>
+          <span class="badge"><span class="zh">經典</span><span class="en">Classic</span></span>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-header"><h4>Hendrick's Martini</h4><span class="price">NT$ 420</span></div>
+          <p><span class="zh">Hendrick's 琴酒與不甜苦艾酒，以薄片小黃瓜裝飾，優雅細緻。</span><span class="en">Hendrick's and dry vermouth — elegantly garnished with a thin slice of cucumber.</span></p>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-header"><h4>Sakura Fizz</h4><span class="price">NT$ 380</span></div>
+          <p><span class="zh">季節限定台灣本土琴酒，加入自製櫻花糖漿與蘇打，輕盈花香令人著迷。</span><span class="en">Seasonal Taiwanese craft gin, house-made sakura syrup, soda — light floral and utterly captivating.</span></p>
+          <span class="badge"><span class="zh">季節限定</span><span class="en">Seasonal</span></span>
+        </div>
+      </div>
+
+      <!-- Mocktail -->
+      <div class="menu-panel" id="panel-mocktail">
+        <div class="menu-card">
+          <div class="menu-card-header"><h4>Dark Horizon</h4><span class="price">NT$ 220</span></div>
+          <p><span class="zh">冷萃咖啡、椰糖糖漿、燕麥奶、肉桂泡沫，層次豐富如同深夜的天空。</span><span class="en">Cold brew coffee, coconut palm syrup, oat milk, cinnamon foam — as layered as the midnight sky.</span></p>
+          <span class="badge"><span class="zh">人氣</span><span class="en">Popular</span></span>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-header"><h4>Garden Shrub</h4><span class="price">NT$ 200</span></div>
+          <p><span class="zh">自製百香果醋飲、荔枝汁、薑汁啤酒，清爽酸甜，口感令人驚喜。</span><span class="en">House passion fruit shrub, lychee juice, ginger beer — refreshingly tart with a surprising finish.</span></p>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-header"><h4>Pearl Lemonade</h4><span class="price">NT$ 180</span></div>
+          <p><span class="zh">手工柳橙檸檬汁、薰衣草糖漿、薄荷，搭配珍珠冰球，視覺與味覺兼備。</span><span class="en">Fresh orange and lemon, lavender syrup, mint, served over a pearl ice sphere.</span></p>
         </div>
       </div>
     </div>
@@ -657,30 +632,30 @@
   <!-- EVENTS -->
   <section id="events">
     <span class="section-label">Events</span>
-    <h2>近期活動</h2>
+    <h2><span class="zh">近期活動</span><span class="en">Upcoming Events</span></h2>
     <div class="events-grid">
       <div class="event-card">
         <div class="event-img">🎸</div>
         <div class="event-body">
-          <p class="event-date">每週五 · 21:00</p>
+          <p class="event-date"><span class="zh">每週五 · 21:00</span><span class="en">Every Friday · 21:00</span></p>
           <h4>Jazz Night</h4>
-          <p>每週五邀請現場爵士樂團演出，讓音樂與美酒在此交融，打造最沉浸的夜晚體驗。</p>
+          <p><span class="zh">每週五邀請現場爵士樂團演出，讓音樂與美酒在此交融，打造最沉浸的夜晚體驗。</span><span class="en">Live jazz every Friday — let the music and spirits flow together for the most immersive evening.</span></p>
         </div>
       </div>
       <div class="event-card">
         <div class="event-img">🥃</div>
         <div class="event-body">
-          <p class="event-date">每月第一個週六 · 19:00</p>
+          <p class="event-date"><span class="zh">每月第一個週六 · 19:00</span><span class="en">1st Saturday · 19:00</span></p>
           <h4>Whisky Masterclass</h4>
-          <p>由首席調酒師帶領，深入了解威士忌的產區風味、製程工藝，每次品鑑 5 款精選酒款。</p>
+          <p><span class="zh">由首席調酒師帶領，深入了解威士忌的產區風味、製程工藝，每次品鑑 5 款精選酒款。</span><span class="en">Led by our head bartender — explore regional flavors and craftsmanship across 5 curated drams.</span></p>
         </div>
       </div>
       <div class="event-card">
         <div class="event-img">🌙</div>
         <div class="event-body">
-          <p class="event-date">4月 20日 · 20:00</p>
+          <p class="event-date"><span class="zh">4月 20日 · 20:00</span><span class="en">Apr 20 · 20:00</span></p>
           <h4>Spring Cocktail Launch</h4>
-          <p>春季新酒單發布派對，全新 8 款調酒首次亮相，歡迎入場品鑑並與調酒師交流創作靈感。</p>
+          <p><span class="zh">春季新酒單發布派對，全新 8 款調酒首次亮相，歡迎入場品鑑並與調酒師交流。</span><span class="en">Spring menu debut party — 8 new cocktails unveiled. Come taste and chat with the creators.</span></p>
         </div>
       </div>
     </div>
@@ -690,29 +665,26 @@
   <div class="contact-section" id="contact">
     <div class="inner">
       <span class="section-label">Find Us</span>
-      <h2>來找我們</h2>
+      <h2><span class="zh">來找我們</span><span class="en">Visit Us</span></h2>
       <div class="contact-grid">
         <div>
           <div class="info-block">
-            <h4>地址</h4>
-            <p>台北市大安區忠孝東路四段<br>216 巷 32 弄 8 號 B1</p>
+            <h4><span class="zh">地址</span><span class="en">Address</span></h4>
+            <p><span class="zh">台北市大安區忠孝東路四段<br>216 巷 32 弄 8 號 B1</span><span class="en">B1, No.8, Alley 32, Lane 216<br>Sec. 4, Zhongxiao E. Rd., Da'an, Taipei</span></p>
           </div>
           <div class="info-block">
-            <h4>營業時間</h4>
-            <p>週二 ─ 週四　18:00 – 02:00<br>週五 ─ 週六　18:00 – 03:00<br>週日　18:00 – 01:00<br>週一 公休</p>
+            <h4><span class="zh">營業時間</span><span class="en">Hours</span></h4>
+            <p><span class="zh">週二 ─ 週四　18:00 – 02:00<br>週五 ─ 週六　18:00 – 03:00<br>週日　18:00 – 01:00<br>週一 公休</span><span class="en">Tue – Thu　18:00 – 02:00<br>Fri – Sat　18:00 – 03:00<br>Sun　18:00 – 01:00<br>Closed Monday</span></p>
           </div>
           <div class="info-block">
-            <h4>預約訂位</h4>
+            <h4><span class="zh">預約訂位</span><span class="en">Reservations</span></h4>
             <p>+886 2 2771-8888<br>reservation@blackpearlbar.tw</p>
-          </div>
-          <div class="info-block">
-            <h4>注意事項</h4>
-            <p>本店僅接受 18 歲以上之成年人入場<br>週末建議事先預約，保留座位</p>
           </div>
         </div>
         <div class="map-placeholder">
           <span>📍</span>
-          台北市大安區<br>忠孝東路四段 216 巷
+          <span class="zh">台北市大安區<br>忠孝東路四段 216 巷</span>
+          <span class="en">Lane 216, Sec. 4<br>Zhongxiao E. Rd., Taipei</span>
         </div>
       </div>
     </div>
@@ -729,15 +701,57 @@
   </footer>
 
   <script>
-    // Tab switching
+    const html = document.documentElement;
+
+    /* ── THEME TOGGLE ── */
+    const themeToggle = document.getElementById('themeToggle');
+    const themeThumb  = document.getElementById('themeThumb');
+
+    themeToggle.addEventListener('change', () => {
+      const isLight = html.dataset.theme === 'light';
+      html.dataset.theme = isLight ? 'dark' : 'light';
+      themeThumb.textContent = isLight ? '🌙' : '☀️';
+    });
+
+    /* ── LANGUAGE TOGGLE ── */
+    function toggleLang() {
+      html.dataset.lang = html.dataset.lang === 'zh' ? 'en' : 'zh';
+      const isZh = html.dataset.lang === 'zh';
+      document.getElementById('langBtn').textContent     = isZh ? 'EN' : '中文';
+      document.getElementById('mobileLangBtn').textContent = isZh ? 'EN' : '中文';
+    }
+    document.getElementById('langBtn').addEventListener('click', toggleLang);
+    document.getElementById('mobileLangBtn').addEventListener('click', toggleLang);
+
+    /* ── MENU TABS ── */
     document.querySelectorAll('.tab').forEach(tab => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
         tab.classList.add('active');
+        document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
       });
     });
 
-    // Smooth scroll
+    /* ── HAMBURGER / MOBILE MENU ── */
+    const hamburger  = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    hamburger.addEventListener('click', () => {
+      const open = hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        hamburger.classList.remove('open');
+        mobileMenu.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+
+    /* ── SMOOTH SCROLL ── */
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', e => {
         e.preventDefault();
@@ -746,14 +760,11 @@
       });
     });
 
-    // Nav background on scroll
-    const nav = document.querySelector('nav');
+    /* ── NAV SCROLL BG ── */
+    const nav = document.getElementById('mainNav');
     window.addEventListener('scroll', () => {
-      nav.style.background = window.scrollY > 80
-        ? 'rgba(0,0,0,0.97)'
-        : 'linear-gradient(to bottom, rgba(0,0,0,0.95), transparent)';
+      nav.classList.toggle('scrolled', window.scrollY > 80);
     });
   </script>
-
 </body>
 </html>
